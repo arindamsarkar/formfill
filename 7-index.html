@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FormFill — fill any PDF form in your browser</title>
+<meta name="description" content="Fill PDF forms on your phone: type, tick, date and sign. Runs fully in your browser, works offline, nothing is uploaded.">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ─────────────── start screen ─────────────── -->
+<section id="startScreen" class="screen start">
+  <header class="topbar start-top">
+    <a class="brand" href="./" aria-label="FormFill home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="2.5" width="22" height="27" rx="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5h11M10.5 15.5h11M10.5 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>FormFill</span>
+    </a>
+    <div class="spacer"></div>
+    <button class="ghost lang-btn" id="langBtn" type="button" title="Language">EN</button>
+    <a class="ghost icon-btn" href="https://github.com/arindamsarkar/formfill" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    </a>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">No upload · works offline</div>
+    <h1 data-i18n-html="heroTitle">Fill any PDF form <em>on your phone.</em></h1>
+    <p class="lede" data-i18n="heroLede">Type into flat forms, tick boxes, add dates and sign with your finger. The file stays in this tab — nothing is sent anywhere.</p>
+
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+      <span class="dz-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M16 6h22l14 14v38a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 6v14h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 46V29m0 0-7 7m7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <strong data-i18n="choosePdf">Choose a PDF</strong>
+      <span class="dz-sub" data-i18n="dropHint">or drop a file here</span>
+    </label>
+
+    <ul class="chips">
+      <li data-i18n="chip1">No upload</li>
+      <li data-i18n="chip2">No account</li>
+      <li data-i18n="chip3">Hindi + English</li>
+    </ul>
+
+    <ol class="steps">
+      <li><span class="sn">1</span><span data-i18n="step1">Open the PDF</span></li>
+      <li><span class="sn">2</span><span data-i18n="step2">Tap where you want to type</span></li>
+      <li><span class="sn">3</span><span data-i18n="step3">Save a filled copy</span></li>
+    </ol>
+  </div>
+
+  <div class="recents" id="recents" hidden>
+    <h2 data-i18n="recent">Pick up where you left off</h2>
+    <div class="recent-list" id="recentList"></div>
+  </div>
+
+  <footer class="start-foot">
+    <span data-i18n="footNote">Made for form-filling the hard way: exam forms, bank KYC, college admissions, government applications.</span>
+  </footer>
+</section>
+
+<!-- ─────────────── editor ─────────────── -->
+<section id="editor" class="screen editor" hidden>
+  <header class="topbar">
+    <button class="ghost icon-btn" id="backBtn" type="button" aria-label="Close file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="docname" id="docName" title=""></div>
+    <div class="spacer"></div>
+
+    <div class="pager" role="group" aria-label="Pages">
+      <button class="ghost icon-btn" id="prevPage" type="button" aria-label="Previous page">‹</button>
+      <span id="pageLabel">1 / 1</span>
+      <button class="ghost icon-btn" id="nextPage" type="button" aria-label="Next page">›</button>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button class="ghost icon-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+      <span id="zoomLabel">100%</span>
+      <button class="ghost icon-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+    </div>
+
+    <button class="ghost icon-btn" id="undoBtn" type="button" aria-label="Undo" title="Undo (Ctrl+Z)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5v-4M5.5 7.5A8 8 0 1 1 4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="ghost icon-btn" id="redoBtn" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4v-4M18.5 7.5A8 8 0 1 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="primary" id="exportBtn" type="button">
+      <span data-i18n="savePdf">Save PDF</span>
+    </button>
+  </header>
+
+  <div class="workspace">
+    <aside class="thumbs" id="thumbs" aria-label="Pages"></aside>
+    <main class="stage" id="stage">
+      <div class="page-wrap" id="pageWrap">
+        <canvas id="pageCanvas"></canvas>
+        <div class="overlay" id="overlay"></div>
+      </div>
+      <div class="stage-hint" id="stageHint" hidden></div>
+    </main>
+  </div>
+
+  <div class="dock">
+    <div class="tools" id="tools" role="toolbar" aria-label="Add to page">
+      <button class="tool" data-tool="text" type="button"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="tl" data-i18n="toolText">Text</span></button>
+      <button class="tool" data-tool="date" type="button"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="tl" data-i18n="toolDate">Date</span></button>
+      <button class="tool" data-tool="tick" type="button"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tl" data-i18n="toolTick">Tick</span></button>
+      <button class="tool" data-tool="cross" type="button"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="tl" data-i18n="toolCross">Cross</span></button>
+      <button class="tool" data-tool="sign" type="button"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 18c3.5-.6 5.5-4 7-7.5C12.4 7.4 13.6 5 15 5c1.2 0 1.4 1.2.8 2.7-.8 2-2.2 3.9-2.2 5.6 0 1.2.8 1.9 1.8 1.9 1.6 0 2.6-1.5 3.6-3.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg></span><span class="tl" data-i18n="toolSign">Sign</span></button>
+      <button class="tool" data-tool="image" type="button"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4.5 17l4.7-4.6 3.3 3.2 2.6-2.3 4.4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tl" data-i18n="toolPhoto">Photo</span></button>
+    </div>
+
+    <div class="field-panel" id="fieldPanel" hidden>
+      <div class="fp-row">
+        <input id="fpText" class="fp-input" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Type here">
+        <button class="ghost icon-btn" id="fpDelete" type="button" aria-label="Delete field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="ghost" id="fpDone" type="button" data-i18n="done">Done</button>
+      </div>
+      <div class="fp-row fp-options">
+        <div class="seg" id="fpSize" role="group" aria-label="Size">
+          <button data-size="-1" type="button">A−</button><button data-size="1" type="button">A+</button>
+        </div>
+        <div class="seg" id="fpAlign" role="group" aria-label="Align">
+          <button data-align="left" type="button">⇤</button><button data-align="center" type="button">↔</button><button data-align="right" type="button">⇥</button>
+        </div>
+        <div class="seg" id="fpFont" role="group" aria-label="Font">
+          <button data-font="latin" type="button">Aa</button><button data-font="devanagari" type="button">अ</button>
+        </div>
+        <button class="ghost icon-btn" id="fpDuplicate" type="button" title="Duplicate" aria-label="Duplicate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── signature pad ─────────────── -->
+<div class="modal" id="signModal" hidden>
+  <div class="modal-card">
+    <h3 data-i18n="signTitle">Draw your signature</h3>
+    <div class="pad-wrap"><canvas id="signPad"></canvas><span class="pad-baseline"></span></div>
+    <div class="modal-row">
+      <button class="ghost" id="signClear" type="button" data-i18n="clear">Clear</button>
+      <label class="ghost" for="signUpload" data-i18n="uploadImage">Upload image</label>
+      <input type="file" id="signUpload" accept="image/*" hidden>
+      <div class="spacer"></div>
+      <button class="ghost" id="signCancel" type="button" data-i18n="cancel">Cancel</button>
+      <button class="primary" id="signUse" type="button" data-i18n="useSignature">Use signature</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────── export progress ─────────────── -->
+<div class="modal" id="exportModal" hidden>
+  <div class="modal-card small">
+    <div class="spinner"></div>
+    <p id="exportMsg" data-i18n="building">Building your PDF…</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="pdf-lib.min.js"></script>
+<script src="regenerator.js"></script>
+<script src="fontkit.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
